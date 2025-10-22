@@ -1,26 +1,26 @@
 provider:
-  name: Glowing Pixels UG (haftungsbeschränkt)
+  name: Example Provider GmbH
   address:
-    street: Coppistr. 12
-    city: Berlin
-    country: Germany
-    postal_code: "10365"
-  email: info@glowing-pixels.com
-  phone: "015202328598"
-  vat_id: DE343785817
-  tax_number: 37/309/50721
-  website: www.glowing-pixels.com
-  iban: DE53100180000758009572
-  swift: FNOMDEB2
+    street: Example Street 1
+    city: Example City
+    country: Example Country
+    postal_code: "00000"
+  email: support@example-provider.test
+  phone: "0000000000"
+  vat_id: XX000000000
+  tax_number: "000/000/00000"
+  website: example-provider.test
+  iban: XX00000000000000000000
+  swift: EXAMPLET0
 
 client:
-  name: Petersburger Bürodienstleistungen UG (haftungsbeschränkt)
+  name: Example Client GmbH
   address:
-    street: Rhinstraße 72
-    city: Berlin
-    country: Germany
-    postal_code: "12681"
-  email: d.romanov.info@gmail.com
+    street: Client Street 5
+    city: Client City
+    country: Client Country
+    postal_code: "11111"
+  email: client@example-client.test
 
 invoice:
   number: GP-2025-10-001

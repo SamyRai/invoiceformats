@@ -21,3 +21,6 @@ test_*.go
 # Ignore debug files
 *zugferd-debug.xml
 *debug.xml
+
+# Private invoices directory (contains production data - keep local only)
+invoices/private/
