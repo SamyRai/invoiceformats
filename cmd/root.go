@@ -8,13 +8,14 @@ import (
 
 	// Import subcommands directly
 	"invoiceformats/cmd/generate"
+	"invoiceformats/cmd/server"
 	"invoiceformats/cmd/validate"
 )
 
 var (
 	cfgFile string
 	verbose bool
-	logger logging.Logger // Use the Logger interface from pkg/logging
+	logger  logging.Logger // Use the Logger interface from pkg/logging
 )
 
 var rootCmd = &cobra.Command{
@@ -59,7 +60,7 @@ func init() {
 	// Register subcommands
 	rootCmd.AddCommand(generate.GenerateCmd)
 	rootCmd.AddCommand(validate.ValidateCmd)
-	// TODO: Add other subcommands here
+	rootCmd.AddCommand(server.ServerCmd)
 }
 
 // initConfig reads in config file and ENV variables if set.
