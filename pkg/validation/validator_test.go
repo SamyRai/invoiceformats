@@ -35,10 +35,10 @@ func TestValidator_ValidateInvoiceData_Valid(t *testing.T) {
 			},
 		},
 		Invoice: models.InvoiceDetails{
-			ID:      uuid.New(),
-			Number:  "INV-001",
-			Date:    time.Now(),
-			DueDate: time.Now().AddDate(0, 0, 30),
+			ID:       uuid.New(),
+			Number:   "INV-001",
+			Date:     time.Now(),
+			DueDate:  time.Now().AddDate(0, 0, 30),
 			Currency: models.Currency{Code: "USD", Symbol: "$", Rate: decimal.NewFromInt(1)},
 			Lines: []models.InvoiceLine{{
 				ID:          uuid.New(),

@@ -20,27 +20,27 @@ import (
 
 // Validator wraps the go-playground validator with custom validation rules
 type Validator struct {
-    validate *validator.Validate
+	validate *validator.Validate
 }
 
 // NewValidator creates a new validator instance with custom rules
 func NewValidator() *Validator {
-    v := validator.New()
-    // Register centralized validation functions
-    v.RegisterValidation("currency_code", validators.CurrencyCodeValidator)
-    v.RegisterValidation("iban", validators.IBANValidator)
-    v.RegisterValidation("vat_id", validators.VATIDValidator)
-    
-    // Use JSON tag names for validation errors
-    v.RegisterTagNameFunc(func(fld reflect.StructField) string {
-        name := strings.SplitN(fld.Tag.Get("json"), ",", 2)[0]
-        if name == "-" {
-            return ""
-        }
-        return name
-    })
-    
-    return &Validator{validate: v}
+	v := validator.New()
+	// Register centralized validation functions
+	v.RegisterValidation("currency_code", validators.CurrencyCodeValidator)
+	v.RegisterValidation("iban", validators.IBANValidator)
+	v.RegisterValidation("vat_id", validators.VATIDValidator)
+
+	// Use JSON tag names for validation errors
+	v.RegisterTagNameFunc(func(fld reflect.StructField) string {
+		name := strings.SplitN(fld.Tag.Get("json"), ",", 2)[0]
+		if name == "-" {
+			return ""
+		}
+		return name
+	})
+
+	return &Validator{validate: v}
 }
 
 // ValidateInvoiceData validates the complete invoice data structure
@@ -123,66 +123,66 @@ func (v *Validator) ValidateStruct(s interface{}) error {
 
 // validateBusinessRules performs custom business logic validation
 func (v *Validator) validateBusinessRules(data *models.InvoiceData) error {
-    // Validate dates
-    if !data.Invoice.DueDate.After(data.Invoice.Date) {
-        return fmt.Errorf("due date must be after invoice date")
-    }
-    
-    // Validate invoice lines
-    if len(data.Invoice.Lines) == 0 {
-        return fmt.Errorf("invoice must have at least one line item")
-    }
-    
-    // Validate totals (this also serves as a sanity check)
-    originalTotal := data.Invoice.GrandTotal
-    data.Invoice.CalculateTotals()
-    if !originalTotal.IsZero() && !originalTotal.Equal(data.Invoice.GrandTotal) {
-        return fmt.Errorf("invoice totals are inconsistent")
-    }
-    
-    return nil
+	// Validate dates
+	if !data.Invoice.DueDate.After(data.Invoice.Date) {
+		return fmt.Errorf("due date must be after invoice date")
+	}
+
+	// Validate invoice lines
+	if len(data.Invoice.Lines) == 0 {
+		return fmt.Errorf("invoice must have at least one line item")
+	}
+
+	// Validate totals (this also serves as a sanity check)
+	originalTotal := data.Invoice.GrandTotal
+	data.Invoice.CalculateTotals()
+	if !originalTotal.IsZero() && !originalTotal.Equal(data.Invoice.GrandTotal) {
+		return fmt.Errorf("invoice totals are inconsistent")
+	}
+
+	return nil
 }
 
 // formatValidationError converts validator errors to user-friendly messages
 func (v *Validator) formatValidationError(err error) error {
-    var errorMessages []string
-    
-    for _, err := range err.(validator.ValidationErrors) {
-        var message string
-        
-        switch err.Tag() {
-        case "required":
-            message = fmt.Sprintf("%s is required", err.Field())
-        case "email":
-            message = fmt.Sprintf("%s must be a valid email address", err.Field())
-        case "min":
-            message = fmt.Sprintf("%s must be at least %s", err.Field(), err.Param())
-        case "max":
-            message = fmt.Sprintf("%s must be at most %s", err.Field(), err.Param())
-        case "len":
-            message = fmt.Sprintf("%s must be exactly %s characters", err.Field(), err.Param())
-        case "gt":
-            message = fmt.Sprintf("%s must be greater than %s", err.Field(), err.Param())
-        case "gte":
-            message = fmt.Sprintf("%s must be greater than or equal to %s", err.Field(), err.Param())
-        case "lt":
-            message = fmt.Sprintf("%s must be less than %s", err.Field(), err.Param())
-        case "lte":
-            message = fmt.Sprintf("%s must be less than or equal to %s", err.Field(), err.Param())
-        case "oneof":
-            message = fmt.Sprintf("%s must be one of: %s", err.Field(), err.Param())
-        case "currency_code":
-            message = fmt.Sprintf("%s must be a valid ISO 4217 currency code", err.Field())
-        case "iban":
-            message = fmt.Sprintf("%s must be a valid IBAN", err.Field())
-        case "vat_id":
-            message = fmt.Sprintf("%s must be a valid VAT ID", err.Field())
-        default:
-            message = fmt.Sprintf("%s is invalid", err.Field())
-        }
-        
-        errorMessages = append(errorMessages, message)
-    }
-    
-    return fmt.Errorf("validation failed: %s", strings.Join(errorMessages, "; "))
+	var errorMessages []string
+
+	for _, err := range err.(validator.ValidationErrors) {
+		var message string
+
+		switch err.Tag() {
+		case "required":
+			message = fmt.Sprintf("%s is required", err.Field())
+		case "email":
+			message = fmt.Sprintf("%s must be a valid email address", err.Field())
+		case "min":
+			message = fmt.Sprintf("%s must be at least %s", err.Field(), err.Param())
+		case "max":
+			message = fmt.Sprintf("%s must be at most %s", err.Field(), err.Param())
+		case "len":
+			message = fmt.Sprintf("%s must be exactly %s characters", err.Field(), err.Param())
+		case "gt":
+			message = fmt.Sprintf("%s must be greater than %s", err.Field(), err.Param())
+		case "gte":
+			message = fmt.Sprintf("%s must be greater than or equal to %s", err.Field(), err.Param())
+		case "lt":
+			message = fmt.Sprintf("%s must be less than %s", err.Field(), err.Param())
+		case "lte":
+			message = fmt.Sprintf("%s must be less than or equal to %s", err.Field(), err.Param())
+		case "oneof":
+			message = fmt.Sprintf("%s must be one of: %s", err.Field(), err.Param())
+		case "currency_code":
+			message = fmt.Sprintf("%s must be a valid ISO 4217 currency code", err.Field())
+		case "iban":
+			message = fmt.Sprintf("%s must be a valid IBAN", err.Field())
+		case "vat_id":
+			message = fmt.Sprintf("%s must be a valid VAT ID", err.Field())
+		default:
+			message = fmt.Sprintf("%s is invalid", err.Field())
+		}
+
+		errorMessages = append(errorMessages, message)
+	}
+
+	return fmt.Errorf("validation failed: %s", strings.Join(errorMessages, "; "))
 }

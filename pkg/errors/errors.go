@@ -7,12 +7,12 @@ import "fmt"
 type ErrorCode string
 
 const (
-	ErrValidationFailed   ErrorCode = "VALIDATION_FAILED"
-	ErrConfigInvalid      ErrorCode = "CONFIG_INVALID"
-	ErrInvoiceNotFound    ErrorCode = "INVOICE_NOT_FOUND"
-	ErrPDFGeneration      ErrorCode = "PDF_GENERATION_ERROR"
+	ErrValidationFailed    ErrorCode = "VALIDATION_FAILED"
+	ErrConfigInvalid       ErrorCode = "CONFIG_INVALID"
+	ErrInvoiceNotFound     ErrorCode = "INVOICE_NOT_FOUND"
+	ErrPDFGeneration       ErrorCode = "PDF_GENERATION_ERROR"
 	ErrCurrencyUnsupported ErrorCode = "CURRENCY_UNSUPPORTED"
-	ErrUnknown            ErrorCode = "UNKNOWN"
+	ErrUnknown             ErrorCode = "UNKNOWN"
 )
 
 // AppError is a domain-specific error with code and message.

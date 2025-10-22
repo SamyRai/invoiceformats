@@ -12,8 +12,8 @@ import (
 
 func TestInvoiceLine_CalculateTotal(t *testing.T) {
 	tests := []struct {
-		name         string
-		line         InvoiceLine
+		name          string
+		line          InvoiceLine
 		expectedTotal decimal.Decimal
 		expectedTax   decimal.Decimal
 	}{
@@ -55,10 +55,10 @@ func TestInvoiceLine_CalculateTotal(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			tt.line.CalculateTotal()
-			
-			assert.True(t, tt.expectedTotal.Equal(tt.line.Total), 
+
+			assert.True(t, tt.expectedTotal.Equal(tt.line.Total),
 				"Expected total %s, got %s", tt.expectedTotal, tt.line.Total)
-			assert.True(t, tt.expectedTax.Equal(tt.line.TaxAmount), 
+			assert.True(t, tt.expectedTax.Equal(tt.line.TaxAmount),
 				"Expected tax %s, got %s", tt.expectedTax, tt.line.TaxAmount)
 		})
 	}
@@ -103,13 +103,13 @@ func TestInvoiceDetails_CalculateTotals(t *testing.T) {
 	expectedGrandTotal := decimal.NewFromFloat(274.0)
 	expectedTotalDiscount := decimal.NewFromFloat(5.0)
 
-	assert.True(t, expectedSubtotal.Equal(invoice.Subtotal), 
+	assert.True(t, expectedSubtotal.Equal(invoice.Subtotal),
 		"Expected subtotal %s, got %s", expectedSubtotal, invoice.Subtotal)
-	assert.True(t, expectedTotalTax.Equal(invoice.TotalTax), 
+	assert.True(t, expectedTotalTax.Equal(invoice.TotalTax),
 		"Expected total tax %s, got %s", expectedTotalTax, invoice.TotalTax)
-	assert.True(t, expectedGrandTotal.Equal(invoice.GrandTotal), 
+	assert.True(t, expectedGrandTotal.Equal(invoice.GrandTotal),
 		"Expected grand total %s, got %s", expectedGrandTotal, invoice.GrandTotal)
-	assert.True(t, expectedTotalDiscount.Equal(invoice.TotalDiscount), 
+	assert.True(t, expectedTotalDiscount.Equal(invoice.TotalDiscount),
 		"Expected total discount %s, got %s", expectedTotalDiscount, invoice.TotalDiscount)
 }
 
@@ -166,8 +166,8 @@ func TestInvoiceData_Complete(t *testing.T) {
 	now := time.Now()
 	invoiceData := InvoiceData{
 		Provider: CompanyInfo{
-			ID:      uuid.New(),
-			Name:    "Test Provider",
+			ID:   uuid.New(),
+			Name: "Test Provider",
 			Address: Address{
 				Street:  "123 Provider St",
 				City:    "Provider City",
@@ -214,7 +214,7 @@ func TestInvoiceData_Complete(t *testing.T) {
 
 	// Calculate totals and verify
 	invoiceData.Invoice.CalculateTotals()
-	
+
 	expectedTotal := decimal.NewFromFloat(110.0) // 100 + 10% tax
 	assert.True(t, expectedTotal.Equal(invoiceData.Invoice.GrandTotal))
 }

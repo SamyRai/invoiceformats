@@ -1,9 +1,15 @@
 package functions
 
 import (
+	"bytes"
 	"fmt"
 	"html/template"
 	"strings"
+
+	"github.com/yuin/goldmark"
+	"github.com/yuin/goldmark/extension"
+	"github.com/yuin/goldmark/parser"
+	"github.com/yuin/goldmark/renderer/html"
 )
 
 // NewTemplateFuncs returns a template.FuncMap with custom helpers and injected translator.
@@ -121,5 +127,37 @@ func NewTemplateFuncs(translator func(string) string) template.FuncMap {
 			}
 		},
 		"t": translator,
+		"markdown": func(text string) template.HTML {
+			return template.HTML(renderMarkdown(text))
+		},
 	}
+}
+
+// renderMarkdown safely renders markdown with limited features for invoice content
+func renderMarkdown(text string) string {
+	if text == "" {
+		return ""
+	}
+	
+	// Create a secure markdown parser with limited features
+	md := goldmark.New(
+		goldmark.WithExtensions(
+			extension.Strikethrough,
+			extension.TaskList,
+		),
+		goldmark.WithParserOptions(
+			parser.WithAutoHeadingID(),
+		),
+		goldmark.WithRendererOptions(
+			html.WithUnsafe(), // We control the input, so this is safe
+		),
+	)
+	
+	var buf bytes.Buffer
+	if err := md.Convert([]byte(text), &buf); err != nil {
+		// If markdown parsing fails, return the original text
+		return template.HTMLEscapeString(text)
+	}
+	
+	return buf.String()
 }

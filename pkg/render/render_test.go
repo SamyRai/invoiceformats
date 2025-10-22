@@ -13,7 +13,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"invoiceformats/pkg/models"
-	"invoiceformats/pkg/render/locale"
 )
 
 func sampleInvoiceData() models.InvoiceData {
@@ -116,17 +115,7 @@ func TestRenderHTMLWithLocale_CustomTemplateAndLocale(t *testing.T) {
 	var locales map[string]map[string]string
 	_ = json.Unmarshal([]byte(localeContent), &locales)
 	embeddedData, _ := json.Marshal(locales)
-	loader := &locale.Loader{EmbeddedData: embeddedData}
-
-	// Translation function that uses loaded locales
-	translator := func(lang string, loc map[string]string) func(string) string {
-		return func(key string) string {
-			if v, ok := loc[key]; ok {
-				return v
-			}
-			return key
-		}
-	}
+	loader := NewLocaleLoader(embeddedData)
 
 	lang := data.Invoice.Language
 	if lang == "" {
@@ -135,7 +124,10 @@ func TestRenderHTMLWithLocale_CustomTemplateAndLocale(t *testing.T) {
 	locMap, err := loader.Load(lang, customLocale)
 	require.NoError(t, err)
 
-	html, err := RenderHTMLWithLocale(data, customTemplate, customLocale, func(l string, _ map[string]string) func(string) string { return translator(l, locMap) }, loader)
+	// Use helper translator provider bound to the loaded locales
+	translatorProvider := TranslatorProviderFromMap(locMap)
+
+	html, err := RenderHTMLWithLocale(data, customTemplate, customLocale, translatorProvider, loader)
 	require.NoError(t, err)
 	assert.Contains(t, html, "Custom Template")
 	assert.Contains(t, html, data.Provider.Name)
@@ -152,18 +144,14 @@ func TestTemplateTranslationKeysExist(t *testing.T) {
 	re := regexp.MustCompile(`\{\{\s*t\s+"([^"]+)"\s*\}\}`)
 	matches := re.FindAllStringSubmatch(string(templateContent), -1)
 
-	// Load locales.json
-	localesPath := "locales.json"
+	// Load English locale file
+	localesPath := "locales/en.json"
 	localesContent, err := os.ReadFile(localesPath)
 	require.NoError(t, err)
 
-	var locales map[string]map[string]string
-	err = json.Unmarshal(localesContent, &locales)
+	var enLocales map[string]string
+	err = json.Unmarshal(localesContent, &enLocales)
 	require.NoError(t, err)
-
-	// Check English locale (default)
-	enLocales, ok := locales["en"]
-	require.True(t, ok, "English locale not found in locales.json")
 
 	// Collect missing keys
 	var missingKeys []string

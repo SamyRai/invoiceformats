@@ -28,7 +28,7 @@ var validateCmd = &cobra.Command{
 
 This command checks:
 • Required fields are present
-• Data types are correct  
+• Data types are correct
 • Business rules are satisfied
 • Currency codes are valid
 • Email addresses are properly formatted
@@ -127,10 +127,10 @@ func GetLogger() logging.Logger {
 func GetInvoiceService() (*service.InvoiceService, error) {
 	cfg := config.DefaultConfig()
 	logger := GetLogger()
-	// Load embedded locales.json
-	localeData, err := os.ReadFile("pkg/render/locales.json")
+	// Load embedded English locale by default (per-language files)
+	localeData, err := os.ReadFile("pkg/render/locales/en.json")
 	if err != nil {
-		return nil, fmt.Errorf("failed to load embedded locales.json: %w", err)
+		return nil, fmt.Errorf("failed to load embedded locales: %w", err)
 	}
 	loader := render.NewLocaleLoader(localeData)
 	return service.NewInvoiceService(cfg, logger, loader), nil

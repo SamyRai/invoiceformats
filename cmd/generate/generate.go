@@ -19,26 +19,26 @@ import (
 )
 
 var (
-	outputFile     string
-	inputFile      string
-	template       string
-	currency       string
-	taxRate        float64
-	includeHTML    bool
-	dryRun         bool
-	validateOnly   bool
-	sample         bool
-	locale         string
+	outputFile   string
+	inputFile    string
+	template     string
+	currency     string
+	taxRate      float64
+	includeHTML  bool
+	dryRun       bool
+	validateOnly bool
+	sample       bool
+	locale       string
 )
 
 // GetInvoiceService returns a default invoice service instance
 func GetInvoiceService() (*service.InvoiceService, error) {
 	cfg := config.DefaultConfig()
 	logger := logging.NewLogger()
-	// Load embedded locales.json
-	localeData, err := os.ReadFile("pkg/render/locales.json")
+	// Load embedded English locale by default (per-language files)
+	localeData, err := os.ReadFile("pkg/render/locales/en.json")
 	if err != nil {
-		return nil, fmt.Errorf("failed to load embedded locales.json: %w", err)
+		return nil, fmt.Errorf("failed to load embedded locales: %w", err)
 	}
 	loader := render.NewLocaleLoader(localeData)
 	return service.NewInvoiceService(cfg, logger, loader), nil

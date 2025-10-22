@@ -2,23 +2,23 @@ package models
 
 // ZUGFeRDInvoice defines the structure for ZUGFeRD-compliant invoices.
 type ZUGFeRDInvoice struct {
-	Profile      string // MINIMUM, BASIC WL, BASIC, EN16931, EXTENDED
-	Seller       Party
-	Buyer        Party
-	LineItems    []LineItem
-	Taxes        []TaxDetail
-	DocumentID   string
-	IssueDate    string // YYYYMMDD
-	GrandTotal   string
-	Currency     string
+	Profile    string // MINIMUM, BASIC WL, BASIC, EN16931, EXTENDED
+	Seller     Party
+	Buyer      Party
+	LineItems  []LineItem
+	Taxes      []TaxDetail
+	DocumentID string
+	IssueDate  string // YYYYMMDD
+	GrandTotal string
+	Currency   string
 	// TODO [context: ZUGFeRD profiles, priority: high, effort: medium]: Add support for all mandatory and optional EN-16931 fields
 }
 
 // Party represents an invoice party (seller or buyer).
 type Party struct {
 	Name    string
-	VATID   string   // EN16931: VAT ID
-	Address Address  // EN16931: Structured address (from models.go)
+	VATID   string  // EN16931: VAT ID
+	Address Address // EN16931: Structured address (from models.go)
 	// TODO [context: Party details, priority: medium, effort: low]: Add more party fields as required by EN-16931
 }
 

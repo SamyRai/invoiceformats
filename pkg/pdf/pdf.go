@@ -49,8 +49,8 @@ stream
 endstream
 `
 	modDate := "20250715024818+00'00'" // TODO: Use current date/time
-	fileSpecObjNum := 1000              // Arbitrary, should be dynamically assigned
-	embeddedFileObjNum := 1001          // Arbitrary, should be dynamically assigned
+	fileSpecObjNum := 1000             // Arbitrary, should be dynamically assigned
+	embeddedFileObjNum := 1001         // Arbitrary, should be dynamically assigned
 	fileSpec := fmt.Sprintf(fileSpecTemplate, description, embeddedFileObjNum)
 	embeddedFile := fmt.Sprintf(embeddedFileTemplate, modDate, len(xml), xml)
 

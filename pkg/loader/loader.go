@@ -18,7 +18,13 @@ import (
 func LoadInvoiceData(filename string, logger logging.Logger) (*models.InvoiceData, error) {
 	logger.Info("Attempting to load invoice file", &logging.LogFields{File: filename})
 	cwd, cwdErr := os.Getwd()
-	logger.Info("Current working directory", &logging.LogFields{Status: cwd, Error: func() string { if cwdErr != nil { return cwdErr.Error() } else { return "" } }()})
+	logger.Info("Current working directory", &logging.LogFields{Status: cwd, Error: func() string {
+		if cwdErr != nil {
+			return cwdErr.Error()
+		} else {
+			return ""
+		}
+	}()})
 	if _, statErr := os.Stat(filename); statErr != nil {
 		logger.Error("File does not exist or cannot be accessed", &logging.LogFields{File: filename, Error: statErr.Error()})
 	} else {
@@ -52,20 +58,20 @@ func LoadInvoiceData(filename string, logger logging.Logger) (*models.InvoiceDat
 
 	// Log a summary of parsed data for analysis
 	logger.Info("Parsed invoice data", &logging.LogFields{
-		Provider:      invoiceData.Provider.Name,
-		Client:        invoiceData.Client.Name,
+		Provider:     invoiceData.Provider.Name,
+		Client:       invoiceData.Client.Name,
 		InvoiceNum:   invoiceData.Invoice.Number,
-		Currency:      invoiceData.Invoice.Currency.Code,
-		Lines:         len(invoiceData.Invoice.Lines),
+		Currency:     invoiceData.Invoice.Currency.Code,
+		Lines:        len(invoiceData.Invoice.Lines),
 		EmbeddedData: string(invoiceData.EmbeddedData),
 	})
 
 	// Input validation (basic)
 	if invoiceData.Provider.Name == "" || invoiceData.Client.Name == "" || invoiceData.Invoice.Number == "" {
 		logger.Error("Missing required fields in invoice data", &logging.LogFields{
-			Provider:      invoiceData.Provider.Name,
-			Client:        invoiceData.Client.Name,
-			InvoiceNum:   invoiceData.Invoice.Number,
+			Provider:   invoiceData.Provider.Name,
+			Client:     invoiceData.Client.Name,
+			InvoiceNum: invoiceData.Invoice.Number,
 		})
 		return nil, appErrs.NewAppError(appErrs.ErrValidationFailed, "missing required fields in invoice data", nil)
 	}

@@ -39,7 +39,7 @@ func TestI18nOverride(t *testing.T) {
 	os.Setenv("LOCALES_PATH", absPath)
 
 	overrides := map[string]string{
-		"invoice": "Custom Invoice",
+		"invoice":               "Custom Invoice",
 		"default_payment_terms": "Custom payment terms!",
 	}
 	_ = LoadLocales("en")

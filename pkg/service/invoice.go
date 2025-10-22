@@ -30,33 +30,33 @@ import (
 // Inject ZUGFeRDInvoiceXMLBuilder for DI
 
 type InvoiceService struct {
-	config      *config.AppConfig
-	logger      logging.Logger
-	validator   *validation.Validator
+	config       *config.AppConfig
+	logger       logging.Logger
+	validator    *validation.Validator
 	localeLoader interfaces.LocaleLoader
 }
 
 // NewInvoiceService creates a new invoice service instance
 func NewInvoiceService(cfg *config.AppConfig, logger logging.Logger, loader interfaces.LocaleLoader) *InvoiceService {
 	return &InvoiceService{
-		config:      cfg,
-		logger:      logger,
-		validator:   validation.NewValidator(),
+		config:       cfg,
+		logger:       logger,
+		validator:    validation.NewValidator(),
 		localeLoader: loader,
 	}
 }
 
 // GenerateOptions holds options for invoice generation
 type GenerateOptions struct {
-	OutputFile     string
-	Template       string
-	Locale         string // Path to custom locale file
-	Currency       string
-	TaxRate        *float64
-	IncludeHTML    bool
-	DryRun         bool
-	ValidateOnly   bool
-	EnableZUGFeRD  bool
+	OutputFile           string
+	Template             string
+	Locale               string // Path to custom locale file
+	Currency             string
+	TaxRate              *float64
+	IncludeHTML          bool
+	DryRun               bool
+	ValidateOnly         bool
+	EnableZUGFeRD        bool
 	EmbeddedDataProvider interfacesPDF.PDFEmbeddedDataProvider
 }
 
@@ -64,13 +64,13 @@ type GenerateOptions struct {
 func (s *InvoiceService) GenerateInvoice(data *models.InvoiceData, opts *GenerateOptions) error {
 	s.logger.Info("Starting invoice generation", &logging.LogFields{
 		InvoiceNum: data.Invoice.Number,
-		File: opts.OutputFile,
+		File:       opts.OutputFile,
 	})
 
 	// Debug: Log currency before applying defaults
 	s.logger.Debug("Currency before applying defaults", &logging.LogFields{
 		Currency: data.Invoice.Currency.Code,
-		Status: data.Invoice.Currency.Symbol,
+		Status:   data.Invoice.Currency.Symbol,
 	})
 
 	// Apply service defaults FIRST
@@ -79,7 +79,7 @@ func (s *InvoiceService) GenerateInvoice(data *models.InvoiceData, opts *Generat
 	// Debug: Log currency after applying defaults
 	s.logger.Debug("Currency after applying defaults", &logging.LogFields{
 		Currency: data.Invoice.Currency.Code,
-		Status: data.Invoice.Currency.Symbol,
+		Status:   data.Invoice.Currency.Symbol,
 	})
 
 	// Validate the invoice data AFTER applying defaults
@@ -113,15 +113,7 @@ func (s *InvoiceService) GenerateInvoice(data *models.InvoiceData, opts *Generat
 	// Render HTML and extract embedded data type from template
 
 	// Prepare locale loader and translator provider
-	// localeLoader := &locale.Loader{} // REMOVE
-	translator := func(lang string, loc map[string]string) func(string) string {
-		return func(key string) string {
-			if v, ok := loc[key]; ok {
-				return v
-			}
-			return key
-		}
-	}
+	// Use render helper to build a translator provider from the loaded locale map
 
 	lang := data.Invoice.Language
 	if lang == "" {
@@ -138,7 +130,8 @@ func (s *InvoiceService) GenerateInvoice(data *models.InvoiceData, opts *Generat
 		s.logger.Debug("LegalFields is empty", nil)
 	}
 	s.logger.Debug("VATExemptionType:", &logging.LogFields{Status: string(data.Invoice.VATExemptionType)})
-	html, err := render.RenderHTMLWithLocale(*data, opts.Template, opts.Locale, func(l string, _ map[string]string) func(string) string { return translator(l, locMap) }, s.localeLoader)
+	translatorProvider := render.TranslatorProviderFromMap(locMap)
+	html, err := render.RenderHTMLWithLocale(*data, opts.Template, opts.Locale, translatorProvider, s.localeLoader)
 	if err != nil {
 		s.logger.Error("HTML rendering failed", &logging.LogFields{Error: err.Error()})
 		return appErrs.NewPDFGenerationError("failed to render HTML", err)
@@ -224,7 +217,7 @@ func (s *InvoiceService) ValidateInvoiceData(data *models.InvoiceData) error {
 // GenerateInvoiceNumber creates a new invoice number based on the configured strategy
 func (s *InvoiceService) GenerateInvoiceNumber() string {
 	now := time.Now()
-	
+
 	switch s.config.Invoice.NumberingStrategy {
 	case "timestamp":
 		return fmt.Sprintf("%s%d", s.config.Invoice.NumberPrefix, now.Unix())
@@ -246,19 +239,19 @@ func (s *InvoiceService) CreateSampleInvoice() *models.InvoiceData {
 	// Debug: Check config values
 	s.logger.Debug("CreateSampleInvoice config values", &logging.LogFields{
 		Currency: s.config.Invoice.DefaultCurrency,
-		Lines: s.config.Invoice.DefaultDueDays,
+		Lines:    s.config.Invoice.DefaultDueDays,
 	})
 
 	currencySymbol := getCurrencySymbol(s.config.Invoice.DefaultCurrency)
 	s.logger.Debug("Currency symbol lookup", &logging.LogFields{
 		Currency: s.config.Invoice.DefaultCurrency,
-		Status: currencySymbol,
+		Status:   currencySymbol,
 	})
-	
+
 	invoiceData := &models.InvoiceData{
 		Provider: models.CompanyInfo{
-			ID:      uuid.New(),
-			Name:    "Acme Corp Ltd",
+			ID:   uuid.New(),
+			Name: "Acme Corp Ltd",
 			Address: models.Address{
 				Street:     "123 Business Street, Suite 100",
 				City:       "Business City",
@@ -266,12 +259,12 @@ func (s *InvoiceService) CreateSampleInvoice() *models.InvoiceData {
 				State:      "BC",
 				Country:    "Canada",
 			},
-			VATID:     "CA123456789",
-			Email:     "billing@acmecorp.com",
-			Phone:     "+1 (555) 123-4567",
-			Website:   "https://acmecorp.com",
-			IBAN:      "CA29 NWBK 6016 1331 9268 19",
-			SWIFT:     "NWBKCAXX",
+			VATID:   "CA123456789",
+			Email:   "billing@acmecorp.com",
+			Phone:   "+1 (555) 123-4567",
+			Website: "https://acmecorp.com",
+			IBAN:    "CA29 NWBK 6016 1331 9268 19",
+			SWIFT:   "NWBKCAXX",
 		},
 		Client: models.ClientInfo{
 			ID:   uuid.New(),
@@ -330,7 +323,7 @@ func (s *InvoiceService) CreateSampleInvoice() *models.InvoiceData {
 			UpdatedAt: now,
 		},
 	}
-	
+
 	// Calculate totals for the sample invoice
 	invoiceData.Invoice.CalculateTotals()
 	// Enable ZUGFeRD embedding for sample invoice
@@ -462,11 +455,11 @@ func (s *InvoiceService) applyDefaults(data *models.InvoiceData, opts *GenerateO
 	if rule := i18n.GetTaxRule(data.Invoice.Language); rule != nil {
 		// Convert invoice data to map for rule
 		invoiceMap := map[string]interface{}{
-			"lines": data.Invoice.Lines,
-			"subtotal": data.Invoice.Subtotal,
+			"lines":     data.Invoice.Lines,
+			"subtotal":  data.Invoice.Subtotal,
 			"total_tax": data.Invoice.TotalTax,
-			"currency": data.Invoice.Currency.Code,
-			"country": data.Provider.Address.Country,
+			"currency":  data.Invoice.Currency.Code,
+			"country":   data.Provider.Address.Country,
 			// Add more fields as needed
 		}
 		customTax := rule(invoiceMap)
@@ -495,11 +488,11 @@ func getCurrencySymbol(code string) string {
 		"HRK": "kn", "RUB": "₽", "CNY": "¥", "INR": "₹", "BRL": "R$",
 		"MXN": "$", "ZAR": "R", "KRW": "₩", "SGD": "S$", "HKD": "HK$",
 	}
-	
+
 	if symbol, exists := symbols[code]; exists {
 		return symbol
 	}
-	
+
 	// Default to currency code if symbol not found
 	return code
 }

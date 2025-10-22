@@ -22,7 +22,9 @@ func TestRenderer_Render(t *testing.T) {
 	r := &Renderer{
 		TemplateFS:    testFS,
 		TemplateFuncs: functions.NewTemplateFuncs(func(key string) string { return key }),
-		I18nProvider:  func(lang string, locales map[string]string) func(string) string { return func(key string) string { return key } },
+		I18nProvider: func(lang string, locales map[string]string) func(string) string {
+			return func(key string) string { return key }
+		},
 	}
 	data := models.InvoiceData{Invoice: models.InvoiceDetails{Number: "INV-123"}}
 	out, err := r.Render(data, "testdata/invoice.html.tmpl")
@@ -34,7 +36,9 @@ func TestRenderer_RenderOutputName(t *testing.T) {
 	r := &Renderer{
 		TemplateFS:    testFS,
 		TemplateFuncs: functions.NewTemplateFuncs(func(key string) string { return key }),
-		I18nProvider:  func(lang string, locales map[string]string) func(string) string { return func(key string) string { return key } },
+		I18nProvider: func(lang string, locales map[string]string) func(string) string {
+			return func(key string) string { return key }
+		},
 	}
 	data := models.InvoiceData{Invoice: models.InvoiceDetails{Number: "INV-456"}}
 	name, err := r.RenderOutputName(data, "testdata/invoice.html.tmpl")

@@ -72,7 +72,7 @@
         <tbody>
           {{ range .Invoice.Lines }}
           <tr class="border-t border-yellow-200">
-            <td class="px-4 py-3">{{ .Description }}</td>
+            <td class="px-4 py-3 prose prose-sm max-w-none">{{ markdown .Description }}</td>
             <td class="text-center px-4 py-3">{{ .Quantity.String }}</td>
             <td class="text-right px-4 py-3">{{ $.Invoice.Currency.Symbol }}{{ printf "%.2f" .UnitPrice.InexactFloat64 }}</td>
             <td class="text-right px-4 py-3 font-semibold">{{ $.Invoice.Currency.Symbol }}{{ printf "%.2f" .Total.InexactFloat64 }}</td>
@@ -101,6 +101,13 @@
         </div>
       </div>
     </div>
+
+    <!-- VAT Exemption -->
+    {{- if .Invoice.VATExemptionReason }}
+    <div class="text-center p-3 bg-blue-50 rounded-lg border-l-4 border-blue-200 mt-8">
+      <p class="text-sm text-blue-700 font-medium">{{ .Invoice.VATExemptionReason }}</p>
+    </div>
+    {{- end }}
 
     <!-- Footer -->
     <footer class="text-center text-xs text-playful-text mt-10 pt-4">

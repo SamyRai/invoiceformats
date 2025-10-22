@@ -2,6 +2,7 @@ package render
 
 import (
 	"embed"
+	"fmt"
 	"invoiceformats/pkg/models"
 	"invoiceformats/pkg/render/functions"
 	"invoiceformats/pkg/render/interfaces"
@@ -9,7 +10,7 @@ import (
 	"invoiceformats/pkg/render/template"
 )
 
-//go:embed templates/* locales.json
+//go:embed templates/* locales/*
 var templateFS embed.FS
 
 // NewRenderer creates a TemplateRenderer with embedded templates and injected i18n provider.
@@ -22,8 +23,52 @@ func NewRenderer(i18nProvider interfaces.TranslatorProvider) interfaces.Template
 }
 
 // NewLocaleLoader creates a LocaleLoader with embedded locale data.
+//
+// It prefers an embedded filesystem (the package-level `templateFS`) which
+// contains per-language files under `locales/<lang>.json`. When called with
+// `embeddedData` the returned loader will also include that byte slice as a
+// single-language fallback. Prefer using this helper instead of constructing
+// `locale.Loader` directly so the EmbeddedFS is wired correctly.
 func NewLocaleLoader(embeddedData []byte) interfaces.LocaleLoader {
-	return &locale.Loader{EmbeddedData: embeddedData}
+	// prefer embedded FS-based loader which can read per-language files
+	return &locale.Loader{EmbeddedData: embeddedData, EmbeddedFS: templateFS}
+}
+
+// NewLocaleLoaderFromEmbedded returns a LocaleLoader that reads per-language
+// locale files directly from the embedded filesystem. Use this when you don't
+// need a single-language EmbeddedData byte slice and want to make the intent
+// explicit in callers/tests.
+func NewLocaleLoaderFromEmbedded() interfaces.LocaleLoader {
+	return &locale.Loader{EmbeddedFS: templateFS}
+}
+
+// TranslatorFromMap returns a simple translator function that looks up keys
+// from the provided locale map and falls back to the key itself when missing.
+func TranslatorFromMap(loc map[string]string) func(string) string {
+	return func(key string) string {
+		if v, ok := loc[key]; ok {
+			return v
+		}
+		return key
+	}
+}
+
+// TranslatorProviderFromMap returns an interfaces.TranslatorProvider that
+// ignores the requested language and returns a translator bound to the given
+// locale map. This is small helper to reduce repeated closure boilerplate in
+// callers/tests that already have the locale map prepared.
+func TranslatorProviderFromMap(loc map[string]string) interfaces.TranslatorProvider {
+	return func(lang string, _ map[string]string) func(string) string {
+		return TranslatorFromMap(loc)
+	}
+}
+
+// ReadEmbeddedLocaleBytes returns the raw JSON bytes for a given embedded
+// locale file (e.g. "en" => "locales/en.json"). This removes reliance on
+// relative filesystem paths in tests and callers.
+func ReadEmbeddedLocaleBytes(lang string) ([]byte, error) {
+	p := fmt.Sprintf("locales/%s.json", lang)
+	return templateFS.ReadFile(p)
 }
 
 // The following functions are for backward compatibility and simple use cases.
