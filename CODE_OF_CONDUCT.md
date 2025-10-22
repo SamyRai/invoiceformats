@@ -8,4 +8,4 @@ We as members, contributors, and leaders pledge to make participation in our pro
 
 ## Enforcement
 
-Instances of abusive, harassing, or otherwise unacceptable behavior may be reported to the maintainers at <info@glowing-pixels.com>.
+Instances of abusive, harassing, or otherwise unacceptable behavior may be reported to the maintainers at <security@glowing-pixels.test>.
