@@ -3,33 +3,56 @@ package xrechnung
 
 import (
 	"fmt"
+	"invoiceformats/pkg/logging"
 	"invoiceformats/pkg/models"
+	"invoiceformats/pkg/pdf"
+	xmlutil "invoiceformats/pkg/xml"
+	"os"
 )
 
 // XRechnungProvider implements all required interfaces for XRechnung invoices.
-type XRechnungProvider struct{}
+type XRechnungProvider struct {
+	Builder  XRechnungXMLBuilder
+	Embedder pdf.Embedder
+	Logger   logging.Logger
+}
+
+// NewXRechnungProvider creates a new XRechnung provider with dependencies.
+func NewXRechnungProvider(logger logging.Logger) *XRechnungProvider {
+	return &XRechnungProvider{
+		Builder:  XRechnungXMLBuilder{},
+		Embedder: NewXRechnungEmbedder(logger),
+		Logger:   logger,
+	}
+}
 
 // GenerateXML generates XRechnung-compliant XML from invoice data.
 func (p *XRechnungProvider) GenerateXML(data models.InvoiceData) ([]byte, error) {
-	// TODO [context=xrechnung xml, priority=high, effort=2h]: Implement XRechnung XML generation logic
-	return nil, fmt.Errorf("XRechnung XML generation not implemented")
+	return p.Builder.BuildXML(data)
 }
 
 // ValidateXML validates XRechnung XML against schemas and business rules.
-func (p *XRechnungProvider) ValidateXML(xml []byte) error {
-	// TODO [context=xrechnung validation, priority=high, effort=1h]: Implement XRechnung XML validation logic
+func (p *XRechnungProvider) ValidateXML(xmlData []byte) error {
+	// Use UBL Invoice schema for validation
+	xsdPath := "external/xrechnung_schema/resources/ubl/2.1/xsd/maindoc/UBL-Invoice-2.1.xsd"
+	if _, err := os.Stat(xsdPath); err != nil {
+		p.Logger.Warn("XSD schema not found, skipping validation", &logging.LogFields{File: xsdPath})
+		return nil
+	}
+	
+	// Validate against UBL 2.1 schema
+	if err := xmlutil.ValidateXMLWithSchema(xmlData, xsdPath); err != nil {
+		return fmt.Errorf("UBL schema validation failed: %w", err)
+	}
+	
+	// TODO: Add XRechnung-specific validation using Schematron rules
+	// This would require implementing Schematron validation
+	// For now, we rely on UBL schema validation
+	
 	return nil
 }
 
 // EmbedXMLIntoPDF embeds XRechnung XML into a PDF document.
-func (p *XRechnungProvider) EmbedXMLIntoPDF(pdf []byte, xml []byte, description string) ([]byte, error) {
-	// TODO [context=xrechnung pdf embedding, priority=high, effort=1h]: Implement PDF/A-3 embedding logic
-	return nil, fmt.Errorf("PDF embedding not implemented")
+func (p *XRechnungProvider) EmbedXMLIntoPDF(pdfBytes, xmlBytes []byte, description string) ([]byte, error) {
+	return p.Embedder.EmbedXML(pdfBytes, xmlBytes, description)
 }
-
-// NewProviderSet returns a ProviderSet for XRechnung using dependency injection.
-// TODO: Implement ProviderSet registration for XRechnung if needed.
-// func NewProviderSet() *ProviderSet {
-// 	provider := &XRechnungProvider{}
-// 	return NewProviderSet(provider, provider, provider)
-// }
