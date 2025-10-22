@@ -6,7 +6,7 @@ Welcome to the InvoiceFormats documentation. This index provides links and summa
 
 - [Overview](overview.md)
 - [Installation](installation.md)
-- [Usage](usage.md)
+- [Usage](usage.md) - Including Markdown support
 - [Configuration](configuration.md)
 - [Architecture](architecture.md)
 - [Testing](testing.md)
