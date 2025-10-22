@@ -10,14 +10,23 @@ import (
 
 // ZUGFeRDProvider wires together XML builder, validator, and PDF embedder for ZUGFeRD invoices.
 type ZUGFeRDProvider struct {
-	Builder  ZUGFeRDBasicXMLBuilder
+	Builder  ZUGFeRDProfileBuilder
 	Embedder pdf.Embedder
 	Logger   logging.Logger
 }
 
 func NewZUGFeRDProvider(logger logging.Logger) *ZUGFeRDProvider {
 	return &ZUGFeRDProvider{
-		Builder:  ZUGFeRDBasicXMLBuilder{},
+		Builder:  *NewZUGFeRDProfileBuilder(ProfileBasic),
+		Embedder: &ZugferdEmbedder{},
+		Logger:   logger,
+	}
+}
+
+// NewZUGFeRDProviderWithProfile creates a provider with a specific profile
+func NewZUGFeRDProviderWithProfile(logger logging.Logger, profile ZUGFeRDProfile) *ZUGFeRDProvider {
+	return &ZUGFeRDProvider{
+		Builder:  *NewZUGFeRDProfileBuilder(profile),
 		Embedder: &ZugferdEmbedder{},
 		Logger:   logger,
 	}

@@ -35,29 +35,38 @@ func (a Address) String() string {
 	return result
 }
 
+// BankDetails represents bank account information
+type BankDetails struct {
+	IBAN        string `json:"iban" yaml:"iban"`
+	BIC         string `json:"bic" yaml:"bic"`
+	BankName    string `json:"bank_name" yaml:"bank_name"`
+	AccountName string `json:"account_name" yaml:"account_name"`
+}
+
 // CompanyInfo represents provider/company information
 type CompanyInfo struct {
-	ID        uuid.UUID `json:"id" yaml:"id"`
-	Name      string    `json:"name" yaml:"name" validate:"required"`
-	Address   Address   `json:"address" yaml:"address" validate:"required"`
-	VATID     string    `json:"vat_id" yaml:"vat_id"`
-	Email     string    `json:"email" yaml:"email" validate:"required,email"`
-	Phone     string    `json:"phone" yaml:"phone"`
-	Website   string    `json:"website" yaml:"website"`
-	IBAN      string    `json:"iban" yaml:"iban"`
-	SWIFT     string    `json:"swift" yaml:"swift"`
-	TaxNumber string    `json:"tax_number" yaml:"tax_number"`
-	Logo      string    `json:"logo" yaml:"logo"` // Base64 or URL
+	ID            uuid.UUID   `json:"id" yaml:"id"`
+	Name          string      `json:"name" yaml:"name" validate:"required"`
+	Address       Address     `json:"address" yaml:"address" validate:"required"`
+	VATID         string      `json:"vat_id" yaml:"vat_id"`
+	Email         string      `json:"email" yaml:"email" validate:"required,email"`
+	Phone         string      `json:"phone" yaml:"phone"`
+	ContactPerson string      `json:"contact_person" yaml:"contact_person"`
+	Website       string      `json:"website" yaml:"website"`
+	BankDetails   BankDetails `json:"bank_details" yaml:"bank_details"`
+	TaxNumber     string      `json:"tax_number" yaml:"tax_number"`
+	Logo          string      `json:"logo" yaml:"logo"` // Base64 or URL
 }
 
 // ClientInfo represents client/customer information
 type ClientInfo struct {
-	ID      uuid.UUID `json:"id" yaml:"id"`
-	Name    string    `json:"name" yaml:"name" validate:"required"`
-	Address Address   `json:"address" yaml:"address" validate:"required"`
-	Email   string    `json:"email" yaml:"email" validate:"required,email"`
-	Phone   string    `json:"phone" yaml:"phone"`
-	VATID   string    `json:"vat_id" yaml:"vat_id"`
+	ID            uuid.UUID `json:"id" yaml:"id"`
+	Name          string    `json:"name" yaml:"name" validate:"required"`
+	Address       Address   `json:"address" yaml:"address" validate:"required"`
+	Email         string    `json:"email" yaml:"email" validate:"required,email"`
+	Phone         string    `json:"phone" yaml:"phone"`
+	ContactPerson string    `json:"contact_person" yaml:"contact_person"`
+	VATID         string    `json:"vat_id" yaml:"vat_id"`
 }
 
 // InvoiceLine represents a single line item on an invoice
@@ -70,6 +79,7 @@ type InvoiceLine struct {
 	TaxRate     decimal.Decimal `json:"tax_rate" yaml:"tax_rate" validate:"gte=0,lte=100"`
 	TaxAmount   decimal.Decimal `json:"tax_amount" yaml:"tax_amount"`
 	Discount    decimal.Decimal `json:"discount" yaml:"discount" validate:"gte=0,lte=100"`
+	ProductCode string          `json:"product_code" yaml:"product_code"`
 	Period      string          `json:"period" yaml:"period"` // For recurring/periodic services
 }
 
@@ -159,6 +169,7 @@ type InvoiceDetails struct {
 	Lines              []InvoiceLine     `json:"lines" yaml:"lines" validate:"required,min=1"`
 	PaymentTerms       PaymentTerms      `json:"payment_terms" yaml:"payment_terms"`
 	Notes              string            `json:"notes" yaml:"notes"`
+	Reference          string            `json:"reference" yaml:"reference"`
 	Language           string            `json:"language" yaml:"language"` // Added for i18n
 	Subtotal           decimal.Decimal   `json:"subtotal" yaml:"subtotal"`
 	TotalTax           decimal.Decimal   `json:"total_tax" yaml:"total_tax"`
@@ -184,11 +195,24 @@ func (inv *InvoiceDetails) CalculateTotals() {
 			inv.Lines[i].ID = uuid.New()
 		}
 
+		// Ensure line totals are calculated
 		inv.Lines[i].CalculateTotal()
 
-		subtotal = subtotal.Add(inv.Lines[i].Total)
+		// Recalculate base (pre-tax) and discount amounts so we can aggregate correctly
+		base := inv.Lines[i].Quantity.Mul(inv.Lines[i].UnitPrice)
+		// discount amount in currency
+		discountAmount := decimal.Zero
+		if inv.Lines[i].Discount.GreaterThan(decimal.Zero) {
+			discountAmount = base.Mul(inv.Lines[i].Discount).Div(decimal.NewFromInt(100))
+		}
+		baseAfterDiscount := base.Sub(discountAmount)
+
+		// subtotal should be sum of base amounts after discounts (pre-tax)
+		subtotal = subtotal.Add(baseAfterDiscount)
+		// totalTax is sum of tax amounts computed on the discounted base
 		totalTax = totalTax.Add(inv.Lines[i].TaxAmount)
-		totalDiscount = totalDiscount.Add(inv.Lines[i].Discount) // Optionally, sum actual discount amount if needed
+		// totalDiscount is sum of currency discount amounts
+		totalDiscount = totalDiscount.Add(discountAmount)
 	}
 
 	inv.Subtotal = subtotal

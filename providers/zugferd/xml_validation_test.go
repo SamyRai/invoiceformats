@@ -1,6 +1,7 @@
 package zugferd_test
 
 import (
+	"os"
 	"testing"
 	"time"
 
@@ -34,10 +35,10 @@ func TestGeneratedXMLValidatesAgainstSchema(t *testing.T) {
 			},
 		},
 		Invoice: models.InvoiceDetails{
-			Number: "INV-001",
-			Date:   time.Date(2025, 7, 14, 0, 0, 0, 0, time.UTC),
+			Number:     "INV-001",
+			Date:       time.Date(2025, 7, 14, 0, 0, 0, 0, time.UTC),
 			GrandTotal: decimal.NewFromFloat(100.00),
-			Currency: models.Currency{Code: "EUR"},
+			Currency:   models.Currency{Code: "EUR"},
 			Lines: []models.InvoiceLine{
 				{
 					Description: "Service",
@@ -63,9 +64,13 @@ func TestGeneratedXMLValidatesAgainstSchema(t *testing.T) {
 		t.Skip("Skipping schema validation: root namespace does not match EN16931 schema. See TODO in test.")
 	}
 
+	// Skip if XSD file is not present in the test environment
+	if _, err := os.Stat(xsdPath); os.IsNotExist(err) {
+		t.Skipf("XSD not available (%s), skipping schema validation test", xsdPath)
+	}
+
 	// Use zugferd.ValidateXMLWithSchema for validation
-	err = zugferd.ValidateXMLWithSchema(xmlData, xsdPath)
-	if err != nil {
+	if err = zugferd.ValidateXMLWithSchema(xmlData, xsdPath); err != nil {
 		t.Fatalf("XML schema validation failed: %v", err)
 	}
 }

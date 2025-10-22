@@ -13,7 +13,7 @@ import (
 func TestBuildBasicXML_ValidInvoice(t *testing.T) {
 	inv := models.InvoiceData{
 		Provider: models.CompanyInfo{
-			Name: "Test Seller",
+			Name:  "Test Seller",
 			VATID: "DE123456789",
 			Address: models.Address{
 				Street:     "Teststr. 1",
@@ -23,7 +23,7 @@ func TestBuildBasicXML_ValidInvoice(t *testing.T) {
 			},
 		},
 		Client: models.ClientInfo{
-			Name: "Test Buyer",
+			Name:  "Test Buyer",
 			VATID: "DE987654321",
 			Address: models.Address{
 				Street:     "Kaufstr. 2",
@@ -33,10 +33,10 @@ func TestBuildBasicXML_ValidInvoice(t *testing.T) {
 			},
 		},
 		Invoice: models.InvoiceDetails{
-			Number: "INV-001",
-			Date:   time.Date(2025, 7, 14, 0, 0, 0, 0, time.UTC),
+			Number:     "INV-001",
+			Date:       time.Date(2025, 7, 14, 0, 0, 0, 0, time.UTC),
 			GrandTotal: decimal.NewFromFloat(100.00),
-			Currency: models.Currency{Code: "EUR"},
+			Currency:   models.Currency{Code: "EUR"},
 			Lines: []models.InvoiceLine{
 				{
 					Description: "Service",
@@ -71,12 +71,12 @@ func TestBuildBasicXML_MissingFields(t *testing.T) {
 func TestBuildBasicXML_InvalidDate(t *testing.T) {
 	inv := models.InvoiceData{
 		Provider: models.CompanyInfo{Name: "Seller"},
-		Client: models.ClientInfo{Name: "Buyer"},
+		Client:   models.ClientInfo{Name: "Buyer"},
 		Invoice: models.InvoiceDetails{
-			Number: "INV-001",
-			Date:   time.Time{}, // Invalid date
+			Number:     "INV-001",
+			Date:       time.Time{}, // Invalid date
 			GrandTotal: decimal.NewFromFloat(100.00),
-			Currency: models.Currency{Code: "EUR"},
+			Currency:   models.Currency{Code: "EUR"},
 		},
 	}
 	builder := zugferd.ZUGFeRDBasicXMLBuilder{}

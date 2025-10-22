@@ -17,18 +17,15 @@ func (b ZUGFeRDBasicXMLBuilder) BuildXML(data models.InvoiceData) ([]byte, error
 	if data.Invoice.Date.IsZero() {
 		return nil, errors.New("invalid IssueDate: zero value")
 	}
-	mapped := MapInvoiceDataToZUGFeRD(&data)
-	// Ensure convenience pointers are populated to avoid nil dereference
-	mapped.Agreement = &mapped.Transaction.Agreement
-	mapped.Settlement = &mapped.Transaction.Settlement
-	// Input validation (copied from old BuildXML)
+	mapped := MapInvoiceDataToZUGFeRD_Working(&data)
+	// Input validation
 	if mapped.Context.GuidelineID == "" {
 		return nil, errors.New("missing Profile (GuidelineID)")
 	}
-	if mapped.Agreement.Seller.Name == "" {
+	if mapped.Transaction.Agreement.Seller.Name == "" {
 		return nil, errors.New("missing Seller name")
 	}
-	if mapped.Agreement.Buyer.Name == "" {
+	if mapped.Transaction.Agreement.Buyer.Name == "" {
 		return nil, errors.New("missing Buyer name")
 	}
 	if mapped.Document.ID == "" {
@@ -40,10 +37,10 @@ func (b ZUGFeRDBasicXMLBuilder) BuildXML(data models.InvoiceData) ([]byte, error
 	if !regexp.MustCompile(`^\d{8}$`).MatchString(mapped.Document.IssueDate.DateString) {
 		return nil, errors.New("invalid IssueDate format, expected YYYYMMDD")
 	}
-	if mapped.Settlement.GrandTotal == "" {
+	if mapped.Transaction.Settlement.MonetarySum.GrandTotal == "" {
 		return nil, errors.New("missing GrandTotal")
 	}
-	if mapped.Settlement.Currency == "" {
+	if mapped.Transaction.Settlement.CurrencyCode == "" {
 		return nil, errors.New("missing Currency")
 	}
 	out, err := xml.MarshalIndent(mapped, "", "  ")
