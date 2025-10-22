@@ -1,0 +1,14 @@
+# replacements.txt for git-filter-repo --replace-text
+# Format: ORIGINAL==>REPLACEMENT
+DE53100180000758009572==>XX00000000000000000000
+DE15 1101 0101 5770 5921 09==>XX00000000000000000000
+DE53 1001 8000 0758 0095 72==>XX00000000000000000000
+DE343785817==>XX000000000
+37/309/50721==>00/000/00000
+info@glowing-pixels.com==>support@example-provider.test
+d.romanov.info@gmail.com==>client@example-client.test
+Petersburger Bürodienstleistungen UG (haftungsbeschränkt)==>Example Client GmbH
+Glowing Pixels UG (haftungsbeschränkt)==>Example Provider GmbH
+Damir Mukimov==>Example Provider GmbH
+FNOMDEB2==>EXAMPLExx
+SOBKDEB2XXX==>EXAMPLExx
