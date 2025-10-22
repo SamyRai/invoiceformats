@@ -101,7 +101,31 @@
 
     <!-- Footer -->
     <footer class="text-xs text-center text-gray-400 mt-14 border-t pt-4">
-      {{ t "generated_with" }} 🧾 InvoiceFormats • {{ .Invoice.Date.Format "January 2, 2006" }}
+      <!-- Footer branding -->
+      <div class="text-center pt-6 border-t border-gray-100">
+        <p class="text-xs text-gray-400">
+          {{ t "generated_with" }} 🧾 InvoiceFormats • {{ .Invoice.Date.Format "January 2, 2006" }}
+        </p>
+        {{ if .Invoice.VATExemptionType }}
+          {{ if eq .Invoice.VATExemptionType "non_eu" }}
+            <p class="text-xs text-gray-500 mt-2">This invoice is subject to VAT exemption under §13b UStG (Reverse Charge) for non-EU transactions.</p>
+          {{ else if eq .Invoice.VATExemptionType "export" }}
+            <p class="text-xs text-gray-500 mt-2">Export: VAT exempt according to §4 Nr. 1a UStG.</p>
+          {{ else if eq .Invoice.VATExemptionType "small_business" }}
+            <p class="text-xs text-gray-500 mt-2">VAT exempt according to §19 UStG (Kleinunternehmerregelung).</p>
+          {{ else if eq .Invoice.VATExemptionType "other" }}
+            <p class="text-xs text-gray-500 mt-2">{{ .Invoice.VATExemptionReason }}</p>
+          {{ end }}
+        {{ end }}
+        {{ if .Invoice.LegalFields }}
+          {{ range $key, $value := .Invoice.LegalFields }}
+            <p class="text-xs text-gray-500 mt-2">{{ $value }}</p>
+          {{ end }}
+        {{ end }}
+        {{ if .Invoice.PaymentTerms.Description }}
+          <p class="text-xs text-gray-500 mt-2">{{ .Invoice.PaymentTerms.Description }}</p>
+        {{ end }}
+      </div>
     </footer>
   </div>
 </body>

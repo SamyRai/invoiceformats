@@ -4,6 +4,7 @@ import (
 	"encoding/xml"
 	"errors"
 	"invoiceformats/pkg/models"
+	"os"
 	"regexp"
 )
 
@@ -17,6 +18,9 @@ func (b ZUGFeRDBasicXMLBuilder) BuildXML(data models.InvoiceData) ([]byte, error
 		return nil, errors.New("invalid IssueDate: zero value")
 	}
 	mapped := MapInvoiceDataToZUGFeRD(&data)
+	// Ensure convenience pointers are populated to avoid nil dereference
+	mapped.Agreement = &mapped.Transaction.Agreement
+	mapped.Settlement = &mapped.Transaction.Settlement
 	// Input validation (copied from old BuildXML)
 	if mapped.Context.GuidelineID == "" {
 		return nil, errors.New("missing Profile (GuidelineID)")
@@ -42,5 +46,16 @@ func (b ZUGFeRDBasicXMLBuilder) BuildXML(data models.InvoiceData) ([]byte, error
 	if mapped.Settlement.Currency == "" {
 		return nil, errors.New("missing Currency")
 	}
-	return xml.MarshalIndent(mapped, "", "  ")
+	out, err := xml.MarshalIndent(mapped, "", "  ")
+	if err != nil {
+		return nil, err
+	}
+	// Write debug copy to /tmp for inspection
+	_ = writeDebugXML("/tmp/zugferd-debug.xml", out)
+	return out, nil
+}
+
+// writeDebugXML writes xml bytes to path, ignoring errors (debug only)
+func writeDebugXML(path string, data []byte) error {
+	return os.WriteFile(path, data, 0644)
 }

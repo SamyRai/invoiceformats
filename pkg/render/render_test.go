@@ -3,6 +3,7 @@ package render
 import (
 	"encoding/json"
 	"os"
+	"regexp"
 	"testing"
 	"time"
 
@@ -17,8 +18,8 @@ import (
 
 func sampleInvoiceData() models.InvoiceData {
 	provider := models.CompanyInfo{
-		ID:    uuid.New(),
-		Name:  "Test Provider",
+		ID:   uuid.New(),
+		Name: "Test Provider",
 		Address: models.Address{
 			Street:  "123 Main St",
 			City:    "Testville",
@@ -27,8 +28,8 @@ func sampleInvoiceData() models.InvoiceData {
 		Email: "provider@example.com",
 	}
 	client := models.ClientInfo{
-		ID:    uuid.New(),
-		Name:  "Test Client",
+		ID:   uuid.New(),
+		Name: "Test Client",
 		Address: models.Address{
 			Street:  "456 Client Rd",
 			City:    "Clientcity",
@@ -139,6 +140,43 @@ func TestRenderHTMLWithLocale_CustomTemplateAndLocale(t *testing.T) {
 	assert.Contains(t, html, "Custom Template")
 	assert.Contains(t, html, data.Provider.Name)
 	assert.Contains(t, html, "Test Invoice")
+}
+
+func TestTemplateTranslationKeysExist(t *testing.T) {
+	// Read the template file
+	templatePath := "templates/invoice.html.tmpl"
+	templateContent, err := os.ReadFile(templatePath)
+	require.NoError(t, err)
+
+	// Regex to find {{ t "KEY" }} patterns
+	re := regexp.MustCompile(`\{\{\s*t\s+"([^"]+)"\s*\}\}`)
+	matches := re.FindAllStringSubmatch(string(templateContent), -1)
+
+	// Load locales.json
+	localesPath := "locales.json"
+	localesContent, err := os.ReadFile(localesPath)
+	require.NoError(t, err)
+
+	var locales map[string]map[string]string
+	err = json.Unmarshal(localesContent, &locales)
+	require.NoError(t, err)
+
+	// Check English locale (default)
+	enLocales, ok := locales["en"]
+	require.True(t, ok, "English locale not found in locales.json")
+
+	// Collect missing keys
+	var missingKeys []string
+	for _, match := range matches {
+		key := match[1]
+		if _, exists := enLocales[key]; !exists {
+			missingKeys = append(missingKeys, key)
+		}
+	}
+
+	if len(missingKeys) > 0 {
+		t.Errorf("Missing translation keys in English locale: %v", missingKeys)
+	}
 }
 
 // TODO [context: render_test.go, priority: medium, effort: 1h]: Add more edge case tests for RenderHTMLWithLocale (invalid locale, missing template, etc.)

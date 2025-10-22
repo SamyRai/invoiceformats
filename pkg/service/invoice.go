@@ -129,6 +129,15 @@ func (s *InvoiceService) GenerateInvoice(data *models.InvoiceData, opts *Generat
 	}
 	locMap, _ := s.localeLoader.Load(lang, opts.Locale)
 
+	s.logger.Debug("LegalFields:", nil)
+	if len(data.Invoice.LegalFields) > 0 {
+		for _, field := range data.Invoice.LegalFields {
+			s.logger.Debug("LegalField", &logging.LogFields{Status: field})
+		}
+	} else {
+		s.logger.Debug("LegalFields is empty", nil)
+	}
+	s.logger.Debug("VATExemptionType:", &logging.LogFields{Status: string(data.Invoice.VATExemptionType)})
 	html, err := render.RenderHTMLWithLocale(*data, opts.Template, opts.Locale, func(l string, _ map[string]string) func(string) string { return translator(l, locMap) }, s.localeLoader)
 	if err != nil {
 		s.logger.Error("HTML rendering failed", &logging.LogFields{Error: err.Error()})
@@ -438,16 +447,12 @@ func (s *InvoiceService) applyDefaults(data *models.InvoiceData, opts *GenerateO
 	}
 
 	// Apply default tax rate to lines that don't have one
-	if opts.TaxRate != nil {
-		defaultTaxRate := *opts.TaxRate
-		for i := range data.Invoice.Lines {
-			if data.Invoice.Lines[i].TaxRate.IsZero() {
-				data.Invoice.Lines[i].TaxRate = decimal.NewFromFloat(defaultTaxRate)
-			}
-		}
-	} else {
-		for i := range data.Invoice.Lines {
-			if data.Invoice.Lines[i].TaxRate.IsZero() {
+	// Only apply default tax rate if field is missing (not explicitly zero)
+	for i := range data.Invoice.Lines {
+		if data.Invoice.Lines[i].TaxRate.String() == "" {
+			if opts.TaxRate != nil {
+				data.Invoice.Lines[i].TaxRate = decimal.NewFromFloat(*opts.TaxRate)
+			} else {
 				data.Invoice.Lines[i].TaxRate = decimal.NewFromFloat(s.config.Invoice.DefaultTaxRate)
 			}
 		}

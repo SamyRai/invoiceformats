@@ -13,8 +13,8 @@ func TestMapInvoiceToXML_EN16931_Valid(t *testing.T) {
 		GrandTotal: "100.00",
 		Currency:   "EUR",
 		Seller: models.Party{
-			Name:    "Test Seller",
-			VATID:   "DE123456789",
+			Name:  "Test Seller",
+			VATID: "DE123456789",
 			Address: models.Address{
 				Street:     "Teststr. 1",
 				City:       "Berlin",
@@ -23,8 +23,8 @@ func TestMapInvoiceToXML_EN16931_Valid(t *testing.T) {
 			},
 		},
 		Buyer: models.Party{
-			Name:    "Test Buyer",
-			VATID:   "DE987654321",
+			Name:  "Test Buyer",
+			VATID: "DE987654321",
 			Address: models.Address{
 				Street:     "Kaufstr. 2",
 				City:       "Munich",
@@ -53,11 +53,11 @@ func TestMapInvoiceToXML_EN16931_Valid(t *testing.T) {
 	if xml.XmlnsRsm != "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100" {
 		t.Errorf("expected EN16931 namespace, got %s", xml.XmlnsRsm)
 	}
-	if xml.Agreement.Seller.VATID != "DE123456789" {
-		t.Errorf("expected Seller VATID, got %s", xml.Agreement.Seller.VATID)
+	if xml.Transaction.Agreement.Seller.VATID != "DE123456789" {
+		t.Errorf("expected Seller VATID, got %s", xml.Transaction.Agreement.Seller.VATID)
 	}
-	if xml.Agreement.Seller.Address.PostCode != "10115" {
-		t.Errorf("expected Seller PostCode, got %s", xml.Agreement.Seller.Address.PostCode)
+	if xml.Transaction.Agreement.Seller.Address.PostCode != "10115" {
+		t.Errorf("expected Seller PostCode, got %s", xml.Transaction.Agreement.Seller.Address.PostCode)
 	}
 	if len(xml.Transaction.LineItems) == 0 || xml.Transaction.LineItems[0].TaxRate != 19.0 {
 		t.Errorf("expected line item TaxRate 19.0, got %v", xml.Transaction.LineItems)

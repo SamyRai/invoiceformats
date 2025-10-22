@@ -47,8 +47,8 @@ func MapInvoiceToXML(inv models.ZUGFeRDInvoice, format InvoiceFormat) (ZUGFeRDIn
 		XmlnsRsm: nsRsm,
 		XmlnsRam: "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:12",
 		XmlnsUdt: "urn:un:unece:uncefact:data:standard:UnqualifiedDataType:15",
-		Context: DocumentContextXML{GuidelineID: inv.Profile},
-		Agreement: TradeAgreementXML{
+		Context:  DocumentContextXML{GuidelineID: inv.Profile},
+		Agreement: &TradeAgreementXML{
 			Seller: mapParty(inv.Seller),
 			Buyer:  mapParty(inv.Buyer),
 		},
@@ -57,9 +57,18 @@ func MapInvoiceToXML(inv models.ZUGFeRDInvoice, format InvoiceFormat) (ZUGFeRDIn
 			IssueDate: DateTimeXML{DateString: inv.IssueDate},
 		},
 		Transaction: SupplyChainTradeTransactionXML{
+			Agreement: TradeAgreementXML{
+				Seller: mapParty(inv.Seller),
+				Buyer:  mapParty(inv.Buyer),
+			},
+			Settlement: TradeSettlementXML{
+				GrandTotal: inv.GrandTotal,
+				Currency:   inv.Currency,
+				Taxes:      mapTaxDetails(inv.Taxes),
+			},
 			LineItems: mapLineItems(inv.LineItems),
 		},
-		Settlement: TradeSettlementXML{
+		Settlement: &TradeSettlementXML{
 			GrandTotal: inv.GrandTotal,
 			Currency:   inv.Currency,
 			Taxes:      mapTaxDetails(inv.Taxes),

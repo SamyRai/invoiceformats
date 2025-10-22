@@ -18,7 +18,7 @@ func generateTestInvoiceXML() string {
 	// Use the correct namespaces and structure for XRechnung/ZUGFeRD
 	domain := models.InvoiceData{
 		Provider: models.CompanyInfo{
-			Name: "Test Seller",
+			Name:  "Test Seller",
 			VATID: "DE123456789",
 			Address: models.Address{
 				Street:     "Teststr. 1",
@@ -28,7 +28,7 @@ func generateTestInvoiceXML() string {
 			},
 		},
 		Client: models.ClientInfo{
-			Name: "Test Buyer",
+			Name:  "Test Buyer",
 			VATID: "DE987654321",
 			Address: models.Address{
 				Street:     "Kaufstr. 2",
@@ -38,10 +38,10 @@ func generateTestInvoiceXML() string {
 			},
 		},
 		Invoice: models.InvoiceDetails{
-			Number: "INV-001",
-			Date:   time.Date(2025, 7, 14, 0, 0, 0, 0, time.UTC),
+			Number:     "INV-001",
+			Date:       time.Date(2025, 7, 14, 0, 0, 0, 0, time.UTC),
 			GrandTotal: decimal.NewFromFloat(100.00),
-			Currency: models.Currency{Code: "EUR"},
+			Currency:   models.Currency{Code: "EUR"},
 			Lines: []models.InvoiceLine{
 				{
 					Description: "Service",
@@ -79,7 +79,7 @@ func TestZUGFeRDRequiredAttributes(t *testing.T) {
 
 	// Use local names for element assertions
 	xmlgen.AssertElementExists(t, doc, "ExchangedDocumentContext/GuidelineSpecifiedDocumentContextParameter/ID")
-	xmlgen.AssertElementValue(t, doc, "ApplicableHeaderTradeSettlement/GrandTotalAmount", "100.00")
+	xmlgen.AssertElementValue(t, doc, "SupplyChainTradeTransaction/ApplicableHeaderTradeSettlement/GrandTotalAmount", "100.00")
 	// TODO: Add more business rule checks using helpers
 }
 

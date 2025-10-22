@@ -9,11 +9,11 @@ import (
 type ZUGFeRDProfile string
 
 const (
-	ProfileMinimum   ZUGFeRDProfile = "MINIMUM"
-	ProfileBasicWL   ZUGFeRDProfile = "BASIC WL"
-	ProfileBasic     ZUGFeRDProfile = "BASIC"
-	ProfileEN16931   ZUGFeRDProfile = "EN16931"
-	ProfileExtended  ZUGFeRDProfile = "EXTENDED"
+	ProfileMinimum  ZUGFeRDProfile = "MINIMUM"
+	ProfileBasicWL  ZUGFeRDProfile = "BASIC WL"
+	ProfileBasic    ZUGFeRDProfile = "BASIC"
+	ProfileEN16931  ZUGFeRDProfile = "EN16931"
+	ProfileExtended ZUGFeRDProfile = "EXTENDED"
 )
 
 // --- PRODUCTION READY: ZUGFeRD EN-16931 XML ENTITIES ---
@@ -22,13 +22,17 @@ const (
 
 // ZUGFeRDInvoiceXML is the root for ZUGFeRD EN-16931 invoices.
 type ZUGFeRDInvoiceXML struct {
-	XMLName     xml.Name `xml:"rsm:CrossIndustryInvoice"`
-	XmlnsRsm    string   `xml:"xmlns:rsm,attr"`
-	XmlnsRam    string   `xml:"xmlns:ram,attr"`
-	XmlnsUdt    string   `xml:"xmlns:udt,attr"`
-	Context     DocumentContextXML `xml:"rsm:ExchangedDocumentContext"` // Fixed to use root namespace
-	Document    DocumentXML        `xml:"rsm:ExchangedDocument"`
+	XMLName     xml.Name                       `xml:"rsm:CrossIndustryInvoice"`
+	XmlnsRsm    string                         `xml:"xmlns:rsm,attr"`
+	XmlnsRam    string                         `xml:"xmlns:ram,attr"`
+	XmlnsUdt    string                         `xml:"xmlns:udt,attr"`
+	Context     DocumentContextXML             `xml:"rsm:ExchangedDocumentContext"` // Fixed to use root namespace
+	Document    DocumentXML                    `xml:"rsm:ExchangedDocument"`
 	Transaction SupplyChainTradeTransactionXML `xml:"rsm:SupplyChainTradeTransaction"`
+
+	// Convenience fields for direct access; canonical location is Document.Agreement/Settlement
+	Agreement  *TradeAgreementXML  `xml:"-"`
+	Settlement *TradeSettlementXML `xml:"-"`
 }
 
 // DocumentContextXML for context parameters (profile, guideline)
@@ -44,10 +48,8 @@ type TradeAgreementXML struct {
 
 // DocumentXML for document ID and issue date
 type DocumentXML struct {
-	ID        string `xml:"ram:ID"`
+	ID        string      `xml:"ram:ID"`
 	IssueDate DateTimeXML `xml:"ram:IssueDateTime"`
-	Agreement   TradeAgreementXML  `xml:"ram:ApplicableHeaderTradeAgreement"`
-	Settlement  TradeSettlementXML `xml:"ram:ApplicableHeaderTradeSettlement"`
 }
 
 type DateTimeXML struct {
@@ -56,13 +58,16 @@ type DateTimeXML struct {
 
 // SupplyChainTradeTransactionXML for line items
 type SupplyChainTradeTransactionXML struct {
-	LineItems []LineItemXML `xml:"ram:IncludedSupplyChainTradeLineItem"`
+	// Agreement and Settlement must appear under SupplyChainTradeTransaction according to EN16931
+	Agreement  TradeAgreementXML  `xml:"ram:ApplicableHeaderTradeAgreement"`
+	Settlement TradeSettlementXML `xml:"ram:ApplicableHeaderTradeSettlement"`
+	LineItems  []LineItemXML      `xml:"ram:IncludedSupplyChainTradeLineItem"`
 }
 
 // TradeSettlementXML for totals, currency, taxes
 type TradeSettlementXML struct {
-	GrandTotal string        `xml:"ram:GrandTotalAmount"`
-	Currency   string        `xml:"ram:InvoiceCurrencyCode"`
+	GrandTotal string         `xml:"ram:GrandTotalAmount"`
+	Currency   string         `xml:"ram:InvoiceCurrencyCode"`
 	Taxes      []TaxDetailXML `xml:"ram:ApplicableTradeTax"`
 }
 
@@ -84,7 +89,8 @@ type AddressXML struct {
 
 // LineItemXML for invoice line items
 type LineItemXML struct {
-	Description string  `xml:"ram:SpecifiedTradeProduct>ram:Name"`
+	// Use DescriptionCode under the line item to satisfy EN16931 XSD expectations
+	Description string  `xml:"ram:DescriptionCode,omitempty"`
 	Quantity    float64 `xml:"ram:SpecifiedLineTradeDelivery>ram:BilledQuantity"`
 	UnitPrice   string  `xml:"ram:SpecifiedLineTradeAgreement>ram:GrossPriceProductTradePrice>ram:ChargeAmount"`
 	Total       string  `xml:"ram:LineTotalAmount"`
@@ -111,60 +117,61 @@ func MapInvoiceDataToZUGFeRD(data *models.InvoiceData) ZUGFeRDInvoiceXML {
 			GuidelineID: string(ProfileEN16931),
 		},
 		Document: DocumentXML{
-			ID: inv.Number,
+			ID:        inv.Number,
 			IssueDate: DateTimeXML{DateString: inv.Date.Format("20060102")},
+		},
+		Transaction: SupplyChainTradeTransactionXML{
 			Agreement: TradeAgreementXML{
 				Seller: PartyXML{
-					Name: data.Provider.Name,
+					Name:  data.Provider.Name,
 					VATID: data.Provider.VATID,
 					Address: AddressXML{
-						Street: data.Provider.Address.Street,
-						City: data.Provider.Address.City,
+						Street:   data.Provider.Address.Street,
+						City:     data.Provider.Address.City,
 						PostCode: data.Provider.Address.PostalCode,
-						Country: data.Provider.Address.Country,
+						Country:  data.Provider.Address.Country,
 					},
 				},
 				Buyer: PartyXML{
-					Name: data.Client.Name,
+					Name:  data.Client.Name,
 					VATID: data.Client.VATID,
 					Address: AddressXML{
-						Street: data.Client.Address.Street,
-						City: data.Client.Address.City,
+						Street:   data.Client.Address.Street,
+						City:     data.Client.Address.City,
 						PostCode: data.Client.Address.PostalCode,
-						Country: data.Client.Address.Country,
+						Country:  data.Client.Address.Country,
 					},
 				},
 			},
 			Settlement: TradeSettlementXML{
 				GrandTotal: inv.GrandTotal.String(),
-				Currency: inv.Currency.Code,
+				Currency:   inv.Currency.Code,
 				Taxes: func() []TaxDetailXML {
 					taxes := make([]TaxDetailXML, 0)
 					for _, line := range inv.Lines {
 						taxes = append(taxes, TaxDetailXML{
-							Type: "VAT",
+							Type:   "VAT",
 							Amount: line.TaxAmount.String(),
-							Rate: line.TaxRate.InexactFloat64(),
+							Rate:   line.TaxRate.InexactFloat64(),
 						})
 					}
 					return taxes
 				}(),
 			},
-		},
-		Transaction: SupplyChainTradeTransactionXML{
 			LineItems: func() []LineItemXML {
 				items := make([]LineItemXML, len(inv.Lines))
 				for i, line := range inv.Lines {
 					items[i] = LineItemXML{
-						Description: line.Description,
-						Quantity: line.Quantity.InexactFloat64(),
-						UnitPrice: line.UnitPrice.String(),
-						Total: line.Total.String(),
-						TaxRate: line.TaxRate.InexactFloat64(),
+						Description: line.Description, // Populate from invoice line description
+						Quantity:    line.Quantity.InexactFloat64(),
+						UnitPrice:   line.UnitPrice.String(),
+						Total:       line.Total.String(),
+						TaxRate:     line.TaxRate.InexactFloat64(),
 					}
 				}
 				return items
 			}(),
 		},
+		// Transaction already populated above with Agreement, Settlement and LineItems
 	}
 }

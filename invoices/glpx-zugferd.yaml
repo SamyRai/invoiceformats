@@ -10,48 +10,55 @@ provider:
   vat_id: DE343785817
   tax_number: 37/309/50721
   website: www.glowing-pixels.com
-  iban: DE15 1101 0101 5770 5921 09
-  swift: SOBKDEB2XXX
+  iban: DE53100180000758009572
+  swift: FNOMDEB2
 
 client:
-  name: Pixel Dynamics GmbH
+  name: Petersburger Bürodienstleistungen UG (haftungsbeschränkt)
   address:
-    street: Hauptstr. 45
-    city: München
+    street: Rhinstraße 72
+    city: Berlin
     country: Germany
-    postal_code: "80331"
-  email: kontakt@pixeldynamics.de
+    postal_code: "12681"
+  email: d.romanov.info@gmail.com
 
 invoice:
-  number: RE-2025-007
-  date: 2025-07-13T00:00:00Z
-  due_date: 2025-08-13T00:00:00Z
+  number: GP-2025-10-001
+  date: 2025-10-21T00:00:00Z
+  due_date: 2025-10-27T00:00:00Z
   currency:
     code: EUR
     symbol: "€"
     rate: 1.0
   payment_terms:
-    due_days: 30
-    description: "Please pay within 30 days. Thank you for your business!"
+    due_days: 6
+    description: "gem. §§ 271, 286 BGB"
   language: de
-  vat_exemption_reason: "Reverse charge procedure."
+  vat_exemption_reason: "Kleinunternehmerregelung (§19 UStG): Es erfolgt kein Ausweis der Umsatzsteuer."
   lines:
-    - description: Web design and development
+    - description: "Entwicklung Buchhaltungssoftware, Etappen 0–6 inkl.\n– Migration/Architektur-Update, Patterns & Parser, Bank-Statement UI/Export (CSV/XLSX)\n– Entitäten & Admin-Oberflächen (Vendors, Bank Statements, Patterns, Invoices, Users, Companies, Payment Methods, Clients)\n– Import/Verarbeitung Invoices (CSV/XLSX) + Export\n– User-Management, Auth/Authorization\n– Test-/Demo-Deploy (Helm/Server)\n– Bereitstellung Beta-Version; Zugang bestätigt am 04.07.2025\nGesamthonorar gemäß Vertrag: 6.330,00 €\n\nBereits gezahlter Abschlag: 2.970,00 €\nOffene Restvergütung gemäß §4: 3.360,00 €"
       quantity: 1
-      unit_price: 3200.00
-      tax_rate: 0.0
-      discount: 0.0
-    - description: Monthly hosting (July 2025)
-      quantity: 1
-      unit_price: 120.00
-      tax_rate: 0.0
-      discount: 0.0
-    - description: SEO optimization
-      quantity: 1
-      unit_price: 450.00
+      unit_price: 3360.00
       tax_rate: 0.0
       discount: 0.0
   notes: |
-    Please pay within 30 days. Thank you for your business!
+    Zu zahlen: 3.360,00 € bis 27.10.2025
+
+    Bankverbindung (SEPA):
+    Kontoinhaber: Glowing Pixels UG (haftungsbeschränkt)
+    Bank: FINOM PAYMENTS
+    IBAN: DE53 1001 8000 0758 0095 72
+    BIC: FNOMDEB2
+    Hinweis: Dieses Konto unterstützt nur SEPA-Überweisungen.
+    Verwendungszweck: GP-2025-10-001 / Restvergütung Vertrag 01.09.2025
+
+    Hinweise:
+    Kleinunternehmerregelung (§19 UStG): Es erfolgt kein Ausweis der Umsatzsteuer.
+
+    Bei Fragen stehe ich gern zur Verfügung. Nach Zahlungseingang erfolgt umgehend die Übergabe des Repositories und der Deploy-Materialien gemäß §4 des Vertrags.
+
+    Mit freundlichen Grüßen
+    Damir Mukimov
+    Geschäftsführer · Glowing Pixels UG (haftungsbeschränkt)
 
 embedded_data: zugferd

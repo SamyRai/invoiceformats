@@ -33,7 +33,16 @@
     "from": "From",
     "description": "Description",
     "qty": "Qty",
-    "unit_price": "Unit Price"
+    "unit_price": "Unit Price",
+    "email": "Email",
+    "phone": "Phone",
+    "vat_id": "VAT ID",
+    "iban": "IBAN",
+    "swift": "SWIFT/BIC",
+    "discount": "Discount",
+    "tax": "Tax",
+    "payment_information": "Payment information",
+    "transfer_to": "Transfer to"
   },
   "de": {
     "invoice": "Rechnung",
@@ -69,7 +78,16 @@
     "from": "Von",
     "description": "Beschreibung",
     "qty": "Menge",
-    "unit_price": "Stückpreis"
+    "unit_price": "Stückpreis",
+    "email": "E-Mail",
+    "phone": "Telefon",
+    "vat_id": "USt‑IdNr.",
+    "iban": "IBAN",
+    "swift": "BIC/SWIFT",
+    "discount": "Rabatt",
+    "tax": "MwSt.",
+    "payment_information": "Zahlungsinformationen",
+    "transfer_to": "Überweisen an"
   },
   "ru": {
     "invoice": "Счет",

@@ -3,3 +3,21 @@
 /go.sum
 /go.mod
 /vendor/
+
+# Ignore built binaries
+invoicegen
+bin/
+*.exe
+
+# Ignore generated PDF and HTML files
+invoices/pdf/
+*.pdf
+*.html
+
+# Ignore temporary test files
+test_*.go
+*_test.go.tmp
+
+# Ignore debug files
+*zugferd-debug.xml
+*debug.xml

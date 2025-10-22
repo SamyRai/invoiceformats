@@ -28,6 +28,9 @@ func (p *zugferdEmbeddedDataProvider) Generate(data models.InvoiceData, opts any
 	if _, err := tmpFile.Write(xmlBytes); err != nil {
 		return "", "", fmt.Errorf("failed to write ZUGFeRD XML: %w", err)
 	}
+	// Print temp filename so it appears in stdout logs
+	fmt.Printf("Generated zugferd XML temp file: %s\n", tmpFile.Name())
+
 	return tmpFile.Name(), "ZUGFeRD XML Invoice", nil
 }
 
