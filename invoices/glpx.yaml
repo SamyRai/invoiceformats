@@ -1,26 +1,26 @@
 provider:
-  name: Glowing Pixels UG (haftungsbeschränkt)
+  name: Example Provider GmbH
   address:
-    street: Coppistr, 12
-    city: Berlin
-    country: Germany
-    postal_code: "10365"
-  email: info@glowing-pixels.com
-  phone: "015202328598"
-  vat_id: DE343785817
-  tax_number: 37/309/50721
-  website: www.glowing-pixels.com
-  iban: DE15 1101 0101 5770 5921 09
-  swift: SOBKDEB2XXX
+    street: Example Street 1
+    city: Example City
+    country: Example Country
+    postal_code: "00000"
+  email: support@example-provider.test
+  phone: "0000000000"
+  vat_id: XX000000000
+  tax_number: "000/000/00000"
+  website: example-provider.test
+  iban: XX00000000000000000000
+  swift: EXAMPLET0
 
 client:
-  name: Urban Agritechs Trading LLC
+  name: Example Client LLC
   address:
-    street: Business Bay, 2108 Lakes Central Tower
-    city: Dubai
-    country: United Arab Emirates
-    postal_code: "00000"
-  email: i.naraghi@urbanagritechs.com
+    street: Client Street 5
+    city: Client City
+    country: Client Country
+    postal_code: "11111"
+  email: client@example-client.test
 
 invoice:
   number: RE-2023-010

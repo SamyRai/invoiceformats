@@ -1,0 +1,47 @@
+# Recurring Monthly Invoice for Urban Agritechs Trading LLC
+provider:
+  name: "Example Provider GmbH"
+  address:
+    street: "Example Street 1"
+    city: "Example City"
+    postal_code: "00000"
+    country: "Example Country"
+  vat_id: "XX000000000"
+  email: "support@example-provider.test"
+  phone: "+000000000"
+  website: "https://example-provider.test"
+  iban: "XX00000000000000000000"
+  bic: "EXAMPLExx"
+  hrb: "HRB 000000"
+client:
+  name: "Example Client LLC"
+  address:
+    street: "Client Street 5"
+    city: "Client City"
+    postal_code: "11111"
+    country: "Client Country"
+  email: "client@example-client.test"
+invoice:
+  number: "GLPX-2025-06-01"
+  date: "2025-06-10T00:00:00Z"
+  due_date: "2025-08-14T00:00:00Z"
+  currency:
+    code: "EUR"
+    symbol: "€"
+    rate: 1.0
+  payment_terms:
+    due_days: 14
+    description: "Payment is due by the 14th of each month for recurring IT consulting services."
+  notes: "This is a recurring monthly invoice for IT consulting services. Please ensure payment is made at the start of each month."
+  lines:
+    - description: "IT Consulting Services (Monthly Recurring)"
+      quantity: 1.0
+      unit_price: 700.00
+      tax_rate: 0.0
+      discount: 0.0
+  total_amount: 700.00
+  total_amount_words: "Seven Hundred EUR"
+  vat_exemption_type: "small_business"
+  legal_fields:
+    compliance: "VAT exempt according to §19 UStG (Kleinunternehmerregelung)."
+    export: "I sell abroad. VAT exempt according to §4 Nr. 1a UStG."

@@ -44,11 +44,11 @@ invoice:
   notes: |
     Zu zahlen: 3.360,00 € bis 27.10.2025
 
-    Bankverbindung (SEPA):
-    Kontoinhaber: Glowing Pixels UG (haftungsbeschränkt)
-    Bank: FINOM PAYMENTS
-    IBAN: DE53 1001 8000 0758 0095 72
-    BIC: FNOMDEB2
+  Bankverbindung (SEPA):
+  Kontoinhaber: Example Provider GmbH
+  Bank: Example Bank
+  IBAN: XX00000000000000000000
+  BIC: EXAMPLExx
     Hinweis: Dieses Konto unterstützt nur SEPA-Überweisungen.
     Verwendungszweck: GP-2025-10-001 / Restvergütung Vertrag 01.09.2025
 
@@ -57,8 +57,7 @@ invoice:
 
     Bei Fragen stehe ich gern zur Verfügung. Nach Zahlungseingang erfolgt umgehend die Übergabe des Repositories und der Deploy-Materialien gemäß §4 des Vertrags.
 
-    Mit freundlichen Grüßen
-    Damir Mukimov
-    Geschäftsführer · Glowing Pixels UG (haftungsbeschränkt)
+  Mit freundlichen Grüßen
+  Example Provider GmbH
 
 embedded_data: zugferd

@@ -12,7 +12,6 @@ import (
 	appErrs "invoiceformats/pkg/errors"
 	"invoiceformats/pkg/models"
 	"invoiceformats/pkg/render"
-	"invoiceformats/pkg/render/locale"
 	"invoiceformats/testutils"
 )
 
@@ -28,8 +27,8 @@ func TestGenerateInvoice_ValidationError(t *testing.T) {
 		Template: config.TemplateConfig{Theme: "modern"},
 	}
 	logger := &testutils.TestLogger{}
-	localeData, _ := os.ReadFile("../render/locales.json")
-	loader := &locale.Loader{EmbeddedData: localeData}
+	localeData, _ := render.ReadEmbeddedLocaleBytes("en")
+	loader := render.NewLocaleLoader(localeData)
 	service := NewInvoiceService(cfg, logger, loader)
 
 	// Missing required fields (invalid invoice)
@@ -55,8 +54,8 @@ func TestGenerateInvoice_PDFGenerationError(t *testing.T) {
 		Template: config.TemplateConfig{Theme: "modern"},
 	}
 	logger := &testutils.TestLogger{}
-	localeData, _ := os.ReadFile("../render/locales.json")
-	loader := &locale.Loader{EmbeddedData: localeData}
+	localeData, _ := render.ReadEmbeddedLocaleBytes("en")
+	loader := render.NewLocaleLoader(localeData)
 	service := NewInvoiceService(cfg, logger, loader)
 
 	// Valid invoice, but inject a broken render function
@@ -83,8 +82,8 @@ func TestCreateSampleInvoice_Valid(t *testing.T) {
 		Template: config.TemplateConfig{Theme: "modern"},
 	}
 	logger := &testutils.TestLogger{}
-	localeData, _ := os.ReadFile("../render/locales.json")
-	loader := &locale.Loader{EmbeddedData: localeData}
+	localeData, _ := render.ReadEmbeddedLocaleBytes("en")
+	loader := render.NewLocaleLoader(localeData)
 	service := NewInvoiceService(cfg, logger, loader)
 
 	invoice := service.CreateSampleInvoice()
@@ -107,8 +106,8 @@ func TestGenerateInvoiceNumber(t *testing.T) {
 		Template: config.TemplateConfig{Theme: "modern"},
 	}
 	logger := &testutils.TestLogger{}
-	localeData, _ := os.ReadFile("../render/locales.json")
-	loader := &locale.Loader{EmbeddedData: localeData}
+	localeData, _ := render.ReadEmbeddedLocaleBytes("en")
+	loader := render.NewLocaleLoader(localeData)
 	service := NewInvoiceService(cfg, logger, loader)
 
 	num := service.GenerateInvoiceNumber()
@@ -118,28 +117,21 @@ func TestGenerateInvoiceNumber(t *testing.T) {
 
 func TestGenerateInvoice_ZUGFeRDEmbedding(t *testing.T) {
 	// Inject embedded locale data for the loader
-	localeData, err := os.ReadFile("../render/locales.json")
+	localeData, err := render.ReadEmbeddedLocaleBytes("en")
 	if err != nil {
 		t.Fatalf("failed to read embedded locales.json: %v", err)
 	}
-	loader := &locale.Loader{EmbeddedData: localeData}
+	loader := render.NewLocaleLoader(localeData)
 
 	// Patch the service to use the loader and a real translator
 	serviceGenerateInvoice := func(data *models.InvoiceData, opts *GenerateOptions) error {
-		translator := func(lang string, loc map[string]string) func(string) string {
-			return func(key string) string {
-				if v, ok := loc[key]; ok {
-					return v
-				}
-				return key
-			}
-		}
 		lang := data.Invoice.Language
 		if lang == "" {
 			lang = "en"
 		}
 		locMap, _ := loader.Load(lang, opts.Locale)
-		_, err := render.RenderHTMLWithLocale(*data, opts.Template, opts.Locale, func(l string, _ map[string]string) func(string) string { return translator(l, locMap) }, loader)
+		translatorProvider := render.TranslatorProviderFromMap(locMap)
+		_, err := render.RenderHTMLWithLocale(*data, opts.Template, opts.Locale, translatorProvider, loader)
 		if err != nil {
 			return err
 		}
@@ -148,30 +140,30 @@ func TestGenerateInvoice_ZUGFeRDEmbedding(t *testing.T) {
 
 	data := &models.InvoiceData{
 		Provider: models.CompanyInfo{
-			Name:    "Glowing Pixels UG (haftungsbeschränkt)",
-			Address: models.Address{Street: "Coppistr. 12", City: "Berlin", Country: "Germany", PostalCode: "10365"},
-			Email:   "info@glowing-pixels.com",
+			Name:    "Example Provider GmbH",
+			Address: models.Address{Street: "Example Street 1", City: "Example City", Country: "Example Country", PostalCode: "00000"},
+			Email:   "support@example-provider.test",
 		},
 		Client: models.ClientInfo{
-			Name:    "Pixel Dynamics GmbH",
-			Address: models.Address{Street: "Hauptstr. 45", City: "München", Country: "Germany", PostalCode: "80331"},
-			Email:   "kontakt@pixeldynamics.de",
+			Name:    "Example Client GmbH",
+			Address: models.Address{Street: "Client Street 5", City: "Client City", Country: "Client Country", PostalCode: "11111"},
+			Email:   "client@example-client.test",
 		},
 		Invoice: models.InvoiceDetails{
 			Number:   "RE-2025-007",
 			Date:     time.Now(),
 			DueDate:  time.Now().AddDate(0, 0, 30),
 			Currency: models.Currency{Code: "EUR", Symbol: "€"},
-			Lines: []models.InvoiceLine{{Description: "Web design", Quantity: decimal.NewFromInt(1), UnitPrice: decimal.NewFromFloat(100.0), TaxRate: decimal.NewFromFloat(19.0)}},
+			Lines:    []models.InvoiceLine{{Description: "Web design", Quantity: decimal.NewFromInt(1), UnitPrice: decimal.NewFromFloat(100.0), TaxRate: decimal.NewFromFloat(19.0)}},
 		},
 		EmbeddedData: models.EmbeddedDataZUGFeRD,
 	}
 	data.Invoice.CalculateTotals()
 
 	opts := &GenerateOptions{
-		OutputFile:   "test_zugferd.pdf",
-		Template:     "",
-		IncludeHTML:  false,
+		OutputFile:  "test_zugferd.pdf",
+		Template:    "",
+		IncludeHTML: false,
 	}
 
 	err = serviceGenerateInvoice(data, opts)
@@ -204,8 +196,8 @@ func TestGenerateInvoicesMultiLang(t *testing.T) {
 		Template: config.TemplateConfig{Theme: "modern"},
 	}
 	logger := &testutils.TestLogger{}
-	localeData, _ := os.ReadFile("../render/locales.json")
-	loader := &locale.Loader{EmbeddedData: localeData}
+	localeData, _ := render.ReadEmbeddedLocaleBytes("en")
+	loader := render.NewLocaleLoader(localeData)
 	service := NewInvoiceService(cfg, logger, loader)
 
 	invoice := service.CreateSampleInvoice()
@@ -219,7 +211,7 @@ func TestGenerateInvoicesMultiLang(t *testing.T) {
 	}
 
 	// Inject embedded locale data for the loader used by the service
-	localeData, err := os.ReadFile("../render/locales.json")
+	localeData, err := render.ReadEmbeddedLocaleBytes("en")
 	assert.NoError(t, err)
 	// Patch the locale loader globally for this test
 	// (in real code, refactor service to allow DI for loader)
